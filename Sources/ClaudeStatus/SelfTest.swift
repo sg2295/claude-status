@@ -129,6 +129,7 @@ enum SelfTest {
         }
 
         failures += showcaseDecodeChecks()
+        failures += iconStateChecks()
 
         if sanitized("claude.ai: OK") != "claude.ai: OK" {
             failures.append("sanitized should keep printable ASCII unchanged")
@@ -174,6 +175,27 @@ enum SelfTest {
             failures.append("a timelines value of the wrong type should not drop the bars")
         }
         return failures
+    }
+
+    private static func iconStateChecks() -> [String] {
+        func component(_ name: String, _ status: ComponentStatus, id: String = "x") -> Component {
+            Component(id: id, name: name, status: status, position: 1, showcase: true)
+        }
+        let cases: [(String, [Component], IconState)] = [
+            ("no components", [], .unknown),
+            ("no tracked component", [component("Other", .operational)], .unknown),
+            ("tracked operational", [component("claude.ai", .operational), component("Claude Code", .operational)], .operational),
+            ("tracked by id after a rename", [component("Renamed", .majorOutage, id: "rwppv331jlwc")], .major),
+            ("untracked outage", [component("claude.ai", .operational), component("Other", .majorOutage)], .operational),
+            ("unrecognized status", [component("claude.ai", .operational), component("Claude Code", .unknown)], .unknown),
+            ("maintenance", [component("claude.ai", .underMaintenance)], .degraded),
+            ("degraded beside unrecognized", [component("claude.ai", .unknown), component("Claude Code", .partialOutage)], .degraded),
+            ("major beside unrecognized", [component("claude.ai", .unknown), component("Claude Code", .majorOutage)], .major),
+        ]
+        return cases.compactMap { name, components, expected in
+            let actual = StatusStore.iconState(for: components)
+            return actual == expected ? nil : "iconState (\(name)): expected \(expected), got \(actual)"
+        }
     }
 
     private static func collectResult(byteCount: Int, limit: Int) async -> Result<Data, any Error> {
