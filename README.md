@@ -6,7 +6,8 @@ A macOS menu bar app that tracks [status.claude.com](https://status.claude.com).
 
 The menu bar shows Clawd (the Claude Code mascot) with a status dot that reacts
 to the claude.ai and Claude Code components: green when operational, orange when
-degraded, red on a major outage, gray when the status page is unreachable.
+degraded, red on a major outage, gray when the status page is unreachable
+or their status cannot be determined.
 Clicking the icon opens a panel with one card per service: current status, the
 90-day uptime bars from the status page (with hover tooltips for incidents),
 and the uptime percentage.

@@ -29,8 +29,8 @@ final class StatusStore {
     // The icon reacts only to these components. Matched by name (what the user
     // asked to track) OR id (survives a rename), so either changing alone keeps
     // the tracking intact.
-    static let trackedNames: Set<String> = ["claude.ai", "Claude Code"]
-    static let trackedIDs: Set<String> = ["rwppv331jlwc", "yyzkbfz2thpt"]
+    nonisolated static let trackedNames: Set<String> = ["claude.ai", "Claude Code"]
+    nonisolated static let trackedIDs: Set<String> = ["rwppv331jlwc", "yyzkbfz2thpt"]
 
     static let pollInterval: Duration = .seconds(90)
     static let uptimeTTL: TimeInterval = 300
@@ -39,11 +39,18 @@ final class StatusStore {
     var iconState: IconState {
         if let forcedState { return forcedState }
         guard let summary, consecutiveFailures < Self.failuresBeforeUnknown else { return .unknown }
-        let tracked = summary.components.filter {
-            Self.trackedNames.contains($0.name) || Self.trackedIDs.contains($0.id)
+        return Self.iconState(for: summary.components)
+    }
+
+    // Green requires evidence: with no tracked component present, or one whose
+    // status is not recognized, the state is unknown rather than operational.
+    nonisolated static func iconState(for components: [Component]) -> IconState {
+        let tracked = components.filter {
+            trackedNames.contains($0.name) || trackedIDs.contains($0.id)
         }
         if tracked.contains(where: { $0.status == .majorOutage }) { return .major }
         if tracked.contains(where: { $0.status != .operational && $0.status != .unknown }) { return .degraded }
+        if tracked.isEmpty || tracked.contains(where: { $0.status == .unknown }) { return .unknown }
         return .operational
     }
 
