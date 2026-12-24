@@ -50,6 +50,25 @@ struct UptimeShowcase: Codable, Sendable {
     let components: [String: String]?
     let timelines: [String: UptimeComponentRaw]?
     let values: [UptimeValue]?
+
+    // Timelines only feed tooltips, so an undecodable entry is dropped on its
+    // own and never fails the bars and percentages.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        components = try container.decodeIfPresent([String: String].self, forKey: .components)
+        values = try container.decodeIfPresent([UptimeValue].self, forKey: .values)
+        let entries = try? container.decode([String: Lossy<UptimeComponentRaw>].self, forKey: .timelines)
+        timelines = entries?.compactMapValues { $0.value }
+    }
+}
+
+// Decodes to nil where T would throw.
+private struct Lossy<T: Decodable>: Decodable {
+    let value: T?
+
+    init(from decoder: Decoder) throws {
+        value = try? T(from: decoder)
+    }
 }
 
 struct UptimeComponentRaw: Codable, Sendable {

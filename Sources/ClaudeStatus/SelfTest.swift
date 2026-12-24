@@ -128,11 +128,50 @@ enum SelfTest {
             failures.append("parseLazyComponentIDs should dedupe and reject non [a-z0-9] ids")
         }
 
+        failures += showcaseDecodeChecks()
+
         if sanitized("claude.ai: OK") != "claude.ai: OK" {
             failures.append("sanitized should keep printable ASCII unchanged")
         }
         if sanitized("a\u{1B}[31mb") != "a?[31mb" {
             failures.append("sanitized should replace the ESC control character")
+        }
+        return failures
+    }
+
+    // A malformed timelines entry must cost only its own component's tooltips.
+    private static func showcaseDecodeChecks() -> [String] {
+        func rects(_ id: String) -> String {
+            (0..<90).map { "<rect class='uptime-day component-\(id) day-\($0)' fill=\"#2fcc66\">" }.joined()
+        }
+        func days(eventName: Any) -> [String: Any] {
+            let day: [String: Any] = ["date": "2026-01-01", "related_events": [["name": eventName, "code": "x"]]]
+            return ["days": Array(repeating: day, count: 90)]
+        }
+        func assemble(timelines: Any) -> [String: ComponentUptime]? {
+            let values = ["good1", "bad2"].map { ["component": $0, "ninety": 99.5, "sixty": 99.5, "thirty": 99.5] as [String: Any] }
+            let object: [String: Any] = [
+                "components": ["good1": rects("good1"), "bad2": rects("bad2")],
+                "timelines": timelines,
+                "values": values,
+            ]
+            guard let data = try? JSONSerialization.data(withJSONObject: object) else { return nil }
+            return try? HomepageUptimeParser.assemble(showcase: data)
+        }
+
+        var failures: [String] = []
+        let mixed = assemble(timelines: ["good1": days(eventName: "Incident"), "bad2": days(eventName: NSNull())])
+        if mixed?["bad2"]?.bars.count != 90 {
+            failures.append("a malformed timelines entry should not drop that component's bars")
+        }
+        if mixed?["bad2"]?.bars.first?.date != nil {
+            failures.append("a malformed timelines entry should yield bars without tooltips")
+        }
+        if mixed?["good1"]?.bars.first?.eventNames != ["Incident"] {
+            failures.append("a malformed timelines entry should not affect other components' tooltips")
+        }
+        if assemble(timelines: "garbage")?.count != 2 {
+            failures.append("a timelines value of the wrong type should not drop the bars")
         }
         return failures
     }
