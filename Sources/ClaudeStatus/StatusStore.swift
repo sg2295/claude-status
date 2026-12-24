@@ -19,6 +19,13 @@ final class StatusStore {
     private(set) var consecutiveFailures = 0
     private(set) var isRefreshing = false
 
+    // Hidden ids are stored rather than visible ones, so a service added to the
+    // status page shows up by default.
+    private(set) var hiddenComponentIDs = Set(
+        UserDefaults.standard.stringArray(forKey: hiddenComponentIDsKey) ?? []
+    )
+    private static let hiddenComponentIDsKey = "hiddenComponentIDs"
+
     private let client = StatusAPIClient()
 
     // Testing hook: CLAUDE_STATUS_FORCE_STATE=operational|degraded|major|unknown
@@ -58,6 +65,30 @@ final class StatusStore {
         (summary?.components ?? [])
             .filter { $0.showcase }
             .sorted { $0.position < $1.position }
+    }
+
+    var visibleComponents: [Component] {
+        Self.visibleComponents(showcaseComponents, hiding: hiddenComponentIDs)
+    }
+
+    nonisolated static func visibleComponents(
+        _ components: [Component], hiding hiddenIDs: Set<String>
+    ) -> [Component] {
+        components.filter { !hiddenIDs.contains($0.id) }
+    }
+
+    func isVisible(_ component: Component) -> Bool {
+        !hiddenComponentIDs.contains(component.id)
+    }
+
+    // Affects the panel's cards only; iconState reads the full component list.
+    func setVisible(_ visible: Bool, for component: Component) {
+        if visible {
+            hiddenComponentIDs.remove(component.id)
+        } else {
+            hiddenComponentIDs.insert(component.id)
+        }
+        UserDefaults.standard.set(hiddenComponentIDs.sorted(), forKey: Self.hiddenComponentIDsKey)
     }
 
     init() {

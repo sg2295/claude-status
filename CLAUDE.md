@@ -10,7 +10,7 @@ components. The icon is the Claude Code mascot (Clawd) drawn as a code-defined p
 grid in StatusIconRenderer, in labelColor (white on a dark menu bar), with a status
 dot badge at bottom right (green = operational, orange = degraded, red = major outage,
 gray = unreachable or status not determinable). Clicking it opens a panel that re-renders the site's uptime section:
-one card per service with status label, 90 colored day-bars, uptime percentage, and
+one card per visible service (chosen in the Settings window) with status label, 90 colored day-bars, uptime percentage, and
 hover tooltips.
 
 ## Map
@@ -101,6 +101,9 @@ StatusIconRenderer (NSImage per IconState) + Views/ (panel).
   (and other views without intrinsic height) collapse to zero there - the card list
   is a plain VStack for that reason. Test any panel layout change by actually opening
   the panel.
+- A MenuBarExtra window grows with its content but does not shrink with it.
+  `WindowHeightFitter` shrinks it, and needs the vertical `.fixedSize` on the panel
+  root; `.fixedSize` alone does not work.
 - `open` does not pass environment variables. Testing hooks must be run against the
   bundle binary directly:
   `CLAUDE_STATUS_FORCE_STATE=degraded build/ClaudeStatus.app/Contents/MacOS/ClaudeStatus`

@@ -14,6 +14,8 @@ struct StatusPanelView: View {
             footer
         }
         .frame(width: 500)
+        .fixedSize(horizontal: false, vertical: true)
+        .background(WindowHeightFitter())
         .task {
             if store.summary == nil { await store.refreshSummary() }
             await store.refreshUptimeIfStale()
@@ -44,12 +46,20 @@ struct StatusPanelView: View {
                 .controlSize(.small)
                 .frame(maxWidth: .infinity)
                 .padding(40)
+        } else if store.visibleComponents.isEmpty && !store.showcaseComponents.isEmpty {
+            VStack(spacing: 10) {
+                Text("No services selected")
+                    .foregroundStyle(.secondary)
+                OpenSettingsButton { Text("Open Settings...") }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(40)
         } else {
             // No ScrollView: a MenuBarExtra window sizes to the content's ideal
             // height, and ScrollView has no intrinsic height, so it collapses
             // to zero there. The card stack's own height drives the window.
             VStack(spacing: 10) {
-                ForEach(store.showcaseComponents) { component in
+                ForEach(store.visibleComponents) { component in
                     ComponentCardView(
                         component: component,
                         uptime: store.uptime[component.id]
@@ -84,6 +94,11 @@ struct StatusPanelView: View {
                 }
                 Spacer()
                 LaunchAtLoginToggle()
+                Spacer()
+                OpenSettingsButton { Label("Settings", systemImage: "gearshape") }
+                    .labelStyle(.iconOnly)
+                    .keyboardShortcut(",", modifiers: .command)
+                    .help("Settings")
                 Spacer()
                 Button("Quit") {
                     NSApplication.shared.terminate(nil)

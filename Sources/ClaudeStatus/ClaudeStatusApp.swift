@@ -10,6 +10,10 @@ struct ClaudeStatusApp: App {
             MenuBarIconLabel(store: store)
         }
         .menuBarExtraStyle(.window)
+
+        Settings {
+            SettingsView(store: store)
+        }
     }
 }
 

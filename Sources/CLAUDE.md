@@ -9,14 +9,16 @@ CLAUDE.md under `Sources/ClaudeStatus/`.
 | File | Owns |
 |------|------|
 | `Main.swift` | `@main`; dispatches `--selftest` before AppKit starts |
-| `ClaudeStatusApp.swift` | `MenuBarExtra` scene, owns the single `StatusStore` |
-| `StatusStore.swift` | All mutable state: polling, wake refresh, uptime TTL, `iconState`, tracked components, `CLAUDE_STATUS_FORCE_STATE` |
+| `ClaudeStatusApp.swift` | `MenuBarExtra` and `Settings` scenes, owns the single `StatusStore` |
+| `StatusStore.swift` | All mutable state: polling, wake refresh, uptime TTL, `iconState`, tracked components, hidden services, `CLAUDE_STATUS_FORCE_STATE` |
 | `StatusAPIClient.swift` | All networking: 3 endpoints, 15s request timeout, 8 MB response cap, `CLAUDE_STATUS_BASE_URL` |
 | `HomepageUptimeParser.swift` | Lazy and inline uptime extraction, merged into `ComponentUptime` |
 | `Models.swift` | Wire models (`Summary`, `UptimeShowcase`, ...) and view models (`ComponentUptime`, `DayBar` with tooltip text) |
 | `SelfTest.swift` | Unit checks, then an end-to-end parse of a fixture or the live site |
 | `StatusIconRenderer.swift` | Clawd pixel grid + status dot, one cached `NSImage` per `IconState` |
 | `Views/StatusPanelView.swift` | Panel: header, card list, footer, launch-at-login toggle |
+| `Views/SettingsView.swift` | Settings window: one visibility switch per service, plus the button that opens it |
+| `Views/WindowHeightFitter.swift` | Shrinks the panel window when its content gets shorter |
 | `Views/ComponentCardView.swift` | One service card |
 | `Views/UptimeBarsView.swift` | The day-bars with `.help` tooltips |
 | `Views/ColorHex.swift` | `Color(hex:)`, plus status and page-indicator labels/colors |
@@ -36,6 +38,12 @@ First match wins:
 
 The panel header dot uses the page-wide `status.indicator`, not the tracked
 components, so it can legitimately differ from the icon.
+
+## Visible services
+
+Hidden component ids are stored in `UserDefaults` under `hiddenComponentIDs`, so a
+service added to the status page is visible by default. Hiding a service affects only
+its panel card; the icon and the header dot ignore it.
 
 ## Failure behavior
 

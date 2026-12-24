@@ -12,6 +12,10 @@ Clicking the icon opens a panel with one card per service: current status, the
 90-day uptime bars from the status page (with hover tooltips for incidents),
 and the uptime percentage.
 
+To choose which services appear in the panel, click the gear in its footer (or
+press Cmd+, while it is open). The menu bar icon follows claude.ai and Claude Code
+regardless of this choice.
+
 Live status comes from the official Statuspage API (polled every 90 seconds);
 the 90-day history is parsed from the status page's homepage uptime section, since no
 public API exposes that window. If the page's markup changes, the app degrades

@@ -130,6 +130,7 @@ enum SelfTest {
 
         failures += showcaseDecodeChecks()
         failures += iconStateChecks()
+        failures += visibilityChecks()
 
         if sanitized("claude.ai: OK") != "claude.ai: OK" {
             failures.append("sanitized should keep printable ASCII unchanged")
@@ -195,6 +196,22 @@ enum SelfTest {
         return cases.compactMap { name, components, expected in
             let actual = StatusStore.iconState(for: components)
             return actual == expected ? nil : "iconState (\(name)): expected \(expected), got \(actual)"
+        }
+    }
+
+    private static func visibilityChecks() -> [String] {
+        let components = ["a1", "b2", "c3"].map {
+            Component(id: $0, name: $0, status: .operational, position: 1, showcase: true)
+        }
+        let cases: [(String, Set<String>, [String])] = [
+            ("nothing hidden", [], ["a1", "b2", "c3"]),
+            ("one hidden", ["b2"], ["a1", "c3"]),
+            ("all hidden", ["a1", "b2", "c3"], []),
+            ("hidden id absent from the page", ["gone"], ["a1", "b2", "c3"]),
+        ]
+        return cases.compactMap { name, hidden, expected in
+            let actual = StatusStore.visibleComponents(components, hiding: hidden).map(\.id)
+            return actual == expected ? nil : "visibleComponents (\(name)): expected \(expected), got \(actual)"
         }
     }
 
