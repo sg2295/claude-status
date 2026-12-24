@@ -40,7 +40,7 @@ struct SettingsView: View {
 
 // Opens the Settings scene from the panel. The app has no Dock icon and is rarely
 // active, so it is activated first to bring the window in front of other apps. The
-// panel is dismissed because it neither closes nor resizes while Settings has focus.
+// panel is dismissed because it does not close while Settings has focus.
 struct OpenSettingsButton<Label: View>: View {
     @Environment(\.openSettings) private var openSettings
     @Environment(\.dismiss) private var dismiss

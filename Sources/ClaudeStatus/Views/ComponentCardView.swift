@@ -1,11 +1,15 @@
 import SwiftUI
 
+// Every card has the same height, with or without uptime data: the panel sizes its
+// card area as a multiple of it.
 struct ComponentCardView: View {
     let component: Component
     let uptime: ComponentUptime?
 
+    private static let rowSpacing: CGFloat = 8
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Self.rowSpacing) {
             HStack {
                 Text(component.name)
                     .fontWeight(.semibold)
@@ -14,6 +18,7 @@ struct ComponentCardView: View {
                     .font(.subheadline)
                     .foregroundStyle(component.status.color)
             }
+            .lineLimit(1)
             if let uptime {
                 UptimeBarsView(bars: uptime.bars)
                 HStack(spacing: 8) {
@@ -29,6 +34,8 @@ struct ComponentCardView: View {
                 Text("Uptime history unavailable")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
+                    // Takes up the space of the bars row above the captions.
+                    .padding(.vertical, (UptimeBarsView.barHeight + Self.rowSpacing) / 2)
             }
         }
         .padding(10)

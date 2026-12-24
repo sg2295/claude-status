@@ -16,10 +16,9 @@ CLAUDE.md under `Sources/ClaudeStatus/`.
 | `Models.swift` | Wire models (`Summary`, `UptimeShowcase`, ...) and view models (`ComponentUptime`, `DayBar` with tooltip text) |
 | `SelfTest.swift` | Unit checks, then an end-to-end parse of a fixture or the live site |
 | `StatusIconRenderer.swift` | Clawd pixel grid + status dot, one cached `NSImage` per `IconState` |
-| `Views/StatusPanelView.swift` | Panel: header, card list, footer, launch-at-login toggle |
+| `Views/StatusPanelView.swift` | Fixed-height panel: header, scrolling card list, footer, launch-at-login toggle |
 | `Views/SettingsView.swift` | Settings window: one visibility switch per service, plus the button that opens it |
-| `Views/WindowHeightFitter.swift` | Shrinks the panel window when its content gets shorter |
-| `Views/ComponentCardView.swift` | One service card |
+| `Views/ComponentCardView.swift` | One service card, the same height with or without bars |
 | `Views/UptimeBarsView.swift` | The day-bars with `.help` tooltips |
 | `Views/ColorHex.swift` | `Color(hex:)`, plus status and page-indicator labels/colors |
 
@@ -45,13 +44,17 @@ Hidden component ids are stored in `UserDefaults` under `hiddenComponentIDs`, so
 service added to the status page is visible by default. Hiding a service affects only
 its panel card; the icon and the header dot ignore it.
 
+The card area always fits exactly four cards (`StatusPanelView.cardsInView`). More
+services scroll; fewer leave empty space below the cards. The loading and "No services
+selected" states are centered in the same area.
+
 ## Failure behavior
 
 | Failure | Result |
 |---------|--------|
 | Summary, before any success | Panel stays on "Loading status..." with a spinner |
 | Summary, after a success | Panel keeps the last data; only the "Updated" time shows its age |
-| Uptime, nothing cached | Status-only cards plus footer hint |
+| Uptime, nothing cached | Status-only cards plus header hint |
 | Uptime, bars cached | Old bars stay, no hint |
 | One component without 85-95 rects | That card alone loses its bars |
 | Day count differs from rect count | That card keeps bars, loses tooltips |

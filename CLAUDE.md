@@ -74,7 +74,7 @@ Degradation is layered by design: summary.json alone renders name + status cards
 bars and tooltips are optional layers on top, and a tooltip failure never costs the bars.
 Parser failures
 must never propagate past StatusStore - a Statuspage template change should produce
-status-only cards plus a footer hint, not a crash. `make check` is the canary when
+status-only cards plus a header hint, not a crash. `make check` is the canary when
 the site's markup changes.
 
 Data flow: StatusAPIClient (fetch) -> HomepageUptimeParser (extract) ->
@@ -98,12 +98,16 @@ StatusIconRenderer (NSImage per IconState) + Views/ (panel).
 ## Gotchas
 
 - The MenuBarExtra `.window` panel sizes to its content's ideal height. `ScrollView`
-  (and other views without intrinsic height) collapse to zero there - the card list
-  is a plain VStack for that reason. Test any panel layout change by actually opening
-  the panel.
-- A MenuBarExtra window grows with its content but does not shrink with it.
-  `WindowHeightFitter` shrinks it, and needs the vertical `.fixedSize` on the panel
-  root; `.fixedSize` alone does not work.
+  (and other views without intrinsic height) collapse to zero there, so the card
+  list's `ScrollView` is an overlay on four hidden placeholder cards that set the
+  height. Test any panel layout change by actually opening the panel.
+- The panel has one fixed height in every state. The window grows with its content but
+  does not shrink with it, and `.fixedSize` does not fix that, so header, cards and
+  footer must each keep a constant height: overlay or reserve space for anything that
+  comes and goes.
+- With "Always" show scroll bars (the automatic choice with some mice) the scroll bar
+  takes 15 pt of the panel's width. Check width changes with both styles by passing
+  `-AppleShowScrollBars Always` or `WhenScrolling` to the binary.
 - `open` does not pass environment variables. Testing hooks must be run against the
   bundle binary directly:
   `CLAUDE_STATUS_FORCE_STATE=degraded build/ClaudeStatus.app/Contents/MacOS/ClaudeStatus`
